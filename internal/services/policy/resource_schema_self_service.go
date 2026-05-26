@@ -92,20 +92,24 @@ func getPolicySchemaSelfService() *schema.Resource {
 				Description: "Whether to enable notifications for this self-service policy.",
 			},
 			"notification_type": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Default:     "Self Service",
-				Description: "The type of notification. Valid values are 'Self Service' and 'Self Service and Notification Center'.",
+				Type:     schema.TypeString,
+				Optional: true,
+				// No Default — Jamf returns null on read regardless of write,
+				// so any default here creates permanent `+ notification_type`
+				// drift. Confirmed via direct API inspection: the field is
+				// effectively a server-side dead letter for policy resources.
+				Description: "The type of notification. Valid values are 'Self Service' and 'Self Service and Notification Center'. NOTE: Jamf does not persist this field on read for policy resources; it is documented for completeness but does not affect runtime behaviour.",
 				ValidateFunc: validation.StringInSlice([]string{
+					"",
 					"Self Service",
 					"Self Service and Notification Center",
 				}, false),
 			},
 			"notification_subject": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Default:     "",
-				Description: "The subject of the notification message.",
+				Type:     schema.TypeString,
+				Optional: true,
+				// No Default for the same reason as notification_type.
+				Description: "The subject of the notification message. NOTE: Jamf does not persist this field on read for policy resources.",
 			},
 			"notification_message": {
 				Type:        schema.TypeString,
